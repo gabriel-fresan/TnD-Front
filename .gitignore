@@ -1,0 +1,12 @@
+node_modules
+dist
+dist-site/
+.expo
+.wrangler
+*.log
+*.zip
+*.tsbuildinfo
+output/
+pnpm-lock.yaml
+.claude/settings.local.json
+.env*

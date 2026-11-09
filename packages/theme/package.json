@@ -1,0 +1,6 @@
+{
+  "name": "@td/theme", "version": "0.1.0", "private": true, "type": "module",
+  "main": "src/index.ts", "types": "src/index.ts",
+  "dependencies": { "@material/material-color-utilities": "^0.4.0" },
+  "devDependencies": { "typescript": "^5.9.0" }
+}
