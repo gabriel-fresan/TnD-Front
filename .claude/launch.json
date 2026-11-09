@@ -1,0 +1,71 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "web",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "@td/web"
+      ],
+      "port": 5173
+    },
+    {
+      "name": "mobile",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "web",
+        "-w",
+        "@td/mobile"
+      ],
+      "port": 8090
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "preview",
+        "--outDir",
+        "dist-site",
+        "--port",
+        "4173",
+        "--strictPort"
+      ],
+      "port": 4173
+    },
+    {
+      "name": "web-online",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": [
+        "vite",
+        "--port",
+        "5174",
+        "--strictPort"
+      ],
+      "cwd": "apps/web",
+      "env": {
+        "VITE_TD_API": "http://127.0.0.1:8443",
+        "VITE_TD_CLEAN": "1"
+      },
+      "port": 5174
+    },
+    {
+      "name": "mobile-online",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "web",
+        "-w",
+        "@td/mobile"
+      ],
+      "port": 8090,
+      "env": {
+        "EXPO_PUBLIC_TD_API": "http://127.0.0.1:8443"
+      }
+    }
+  ]
+}
