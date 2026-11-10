@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "T&D",
+    "slug": "td-tables-and-dices",
+    "scheme": "td",
+    "version": "0.1.0",
+    "orientation": "default",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "expo-router",
+      "@react-native-vector-icons/material-design-icons",
+      "expo-status-bar",
+      "expo-audio"
+    ],
+    "web": {
+      "bundler": "metro"
+    },
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
