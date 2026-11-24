@@ -1,0 +1,23 @@
+{
+  "name": "td-tables-and-dices",
+  "private": true,
+  "version": "0.1.0",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:web": "npm run dev -w @td/web",
+    "dev:desktop": "npm run dev -w @td/desktop",
+    "start:desktop": "npm run start -w @td/desktop",
+    "dist:desktop": "npm run dist -w @td/desktop",
+    "dev:mobile": "npm run start -w @td/mobile",
+    "test": "npm run test -w @td/core",
+    "typecheck": "tsc -b packages/core packages/theme && npm run typecheck -w @td/web && npm run typecheck -w @td/mobile",
+    "build:site": "node scripts/build-site.mjs",
+    "deploy:site": "npm run build:site && npx wrangler pages deploy dist-site --project-name tablesanddices --branch production"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.0"
+  }
+}
