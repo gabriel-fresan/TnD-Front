@@ -17,6 +17,9 @@
     },
     "experiments": {
       "typedRoutes": false
+    },
+    "android": {
+      "package": "br.com.tablesanddices.app"
     }
   }
 }

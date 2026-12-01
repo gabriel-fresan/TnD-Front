@@ -1,17 +1,58 @@
 {
-  "name": "@td/desktop", "private": true, "version": "0.1.0", "description": "T&D – Tables and Dices (desktop)", "author": "T&D", "main": "main.cjs",
+  "name": "@td/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "T&D – Tables and Dices (desktop)",
+  "author": {
+    "name": "T&D",
+    "email": "contato@tablesanddices.com.br"
+  },
+  "main": "main.cjs",
   "scripts": {
     "dev": "node scripts/dev.cjs",
     "start": "npm run build -w @td/web && electron .",
     "dist": "npm run build -w @td/web && electron-builder"
   },
-  "devDependencies": { "electron": "^45.0.0", "electron-builder": "^26.0.0" },
+  "devDependencies": {
+    "electron": "^45.0.0",
+    "electron-builder": "^26.0.0"
+  },
   "build": {
-    "appId": "app.td.tablesanddices", "productName": "T&D", "directories": { "output": "release" },
-    "files": ["main.cjs", "preload.cjs", "package.json"],
-    "extraResources": [{ "from": "../web/dist", "to": "web" }],
-    "linux": { "target": ["AppImage", "deb"], "category": "Game" },
-    "win": { "target": ["nsis", "portable"] },
-    "mac": { "target": ["dmg"], "category": "public.app-category.games" }
-  }
+    "appId": "app.td.tablesanddices",
+    "productName": "T&D",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "main.cjs",
+      "preload.cjs",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "../web/dist",
+        "to": "web"
+      }
+    ],
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Game"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "mac": {
+      "target": [
+        "dmg"
+      ],
+      "category": "public.app-category.games"
+    },
+    "artifactName": "T&D-${version}-${os}-${arch}.${ext}"
+  },
+  "homepage": "https://tablesanddices.com.br"
 }
