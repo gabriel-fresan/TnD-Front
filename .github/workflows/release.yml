@@ -60,7 +60,6 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
-      - uses: android-actions/setup-android@v3
       - run: npm ci
       - name: Prebuild
         working-directory: apps/mobile
@@ -68,7 +67,7 @@ jobs:
       - name: Assemble release APK
         working-directory: apps/mobile/android
         run: ./gradlew assembleRelease --no-daemon
-      - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "T&D-${GITHUB_REF_NAME:-dev}-android.apk"
+      - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "TnD-${GITHUB_REF_NAME:-dev}-android.apk"
       - uses: actions/upload-artifact@v4
         with:
           name: android

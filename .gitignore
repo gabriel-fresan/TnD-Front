@@ -10,3 +10,4 @@ output/
 pnpm-lock.yaml
 .claude/settings.local.json
 .env*
+apps/desktop/release/

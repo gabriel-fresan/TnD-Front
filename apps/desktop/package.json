@@ -19,6 +19,7 @@
   },
   "build": {
     "appId": "app.td.tablesanddices",
+    "electronVersion": "45.3.0",
     "productName": "T&D",
     "directories": {
       "output": "release"
@@ -39,7 +40,8 @@
         "AppImage",
         "deb"
       ],
-      "category": "Game"
+      "category": "Game",
+      "executableName": "tables-and-dices"
     },
     "win": {
       "target": [
@@ -52,7 +54,7 @@
       ],
       "category": "public.app-category.games"
     },
-    "artifactName": "T&D-${version}-${os}-${arch}.${ext}"
+    "artifactName": "TnD-${version}-${os}-${arch}.${ext}"
   },
   "homepage": "https://tablesanddices.com.br"
 }
