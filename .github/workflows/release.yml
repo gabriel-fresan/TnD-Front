@@ -65,6 +65,8 @@ jobs:
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install
       - name: Assemble release APK
+        env:
+          EXPO_PUBLIC_TD_API: https://api.tablesanddices.com.br
         working-directory: apps/mobile/android
         run: ./gradlew assembleRelease --no-daemon
       - run: cp apps/mobile/android/app/build/outputs/apk/release/app-release.apk "TnD-${GITHUB_REF_NAME:-dev}-android.apk"

@@ -11,7 +11,7 @@
   "scripts": {
     "dev": "node scripts/dev.cjs",
     "start": "npm run build -w @td/web && electron .",
-    "dist": "npm run build -w @td/web && electron-builder"
+    "dist": "node scripts/dist.cjs"
   },
   "devDependencies": {
     "electron": "^45.0.0",
