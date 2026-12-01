@@ -3,7 +3,7 @@ import { writeFileSync } from 'node:fs';
 
 const VERSION = '2026-12-02', WHEN = '2 de dezembro de 2026';
 // >>> PREENCHER antes de divulgar: quem responde pelo serviço e o canal de contato (LGPD art. 41: encarregado).
-const OWNER = '[NOME COMPLETO OU RAZÃO SOCIAL DO RESPONSÁVEL] — [CPF/CNPJ]';
+const OWNER = 'Gabriel Freitas dos Santos (CPF 141.331.969-61) e Gabriel Caldeira Prêstes (CPF 114.433.369-55)';
 const EMAIL = 'contato@tablesanddices.com.br';
 
 const css = `
@@ -72,7 +72,7 @@ ${notice}
 <p>Podemos atualizar estes Termos. Mudanças relevantes serão informadas no app ou por e-mail, e a continuidade do uso após o aviso indica concordância. Se você não concordar, deve parar de usar o serviço e pode apagar a conta.</p>
 
 <h2>11. Lei aplicável e foro</h2>
-<p>Estes Termos são regidos pelas leis do Brasil. Fica eleito o foro do seu domicílio para dirimir controvérsias de consumo; nos demais casos, o foro da comarca de [CIDADE/UF DO RESPONSÁVEL].</p>
+<p>Estes Termos são regidos pelas leis do Brasil. Fica eleito o foro do seu domicílio para dirimir controvérsias de consumo; nos demais casos, o foro da comarca de Florianópolis/SC.</p>
 
 <h2>12. Contato</h2>
 <p>${EMAIL}</p>
