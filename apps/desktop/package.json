@@ -44,7 +44,7 @@
       "category": "Game",
       "executableName": "tables-and-dices",
       "icon": "build/icon.png",
-      "desktopName": "tables-and-dices.desktop"
+      "syncDesktopName": true
     },
     "win": {
       "target": [
@@ -60,5 +60,6 @@
     "artifactName": "TnD-${version}-${os}-${arch}.${ext}",
     "icon": "build/icon.png"
   },
-  "homepage": "https://tablesanddices.com.br"
+  "homepage": "https://tablesanddices.com.br",
+  "desktopName": "tables-and-dices.desktop"
 }
