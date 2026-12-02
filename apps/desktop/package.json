@@ -27,7 +27,8 @@
     "files": [
       "main.cjs",
       "preload.cjs",
-      "package.json"
+      "package.json",
+      "build/icon.png"
     ],
     "extraResources": [
       {
@@ -41,7 +42,9 @@
         "deb"
       ],
       "category": "Game",
-      "executableName": "tables-and-dices"
+      "executableName": "tables-and-dices",
+      "icon": "build/icon.png",
+      "desktopName": "tables-and-dices.desktop"
     },
     "win": {
       "target": [
@@ -54,7 +57,8 @@
       ],
       "category": "public.app-category.games"
     },
-    "artifactName": "TnD-${version}-${os}-${arch}.${ext}"
+    "artifactName": "TnD-${version}-${os}-${arch}.${ext}",
+    "icon": "build/icon.png"
   },
   "homepage": "https://tablesanddices.com.br"
 }

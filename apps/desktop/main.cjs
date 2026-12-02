@@ -1,4 +1,4 @@
-const { app, BrowserWindow, ipcMain, protocol, net, shell, session, desktopCapturer } = require('electron');
+const { app, BrowserWindow, ipcMain, protocol, net, shell, session, desktopCapturer, Tray, Menu, nativeImage } = require('electron');
 const path = require('node:path');
 const fs = require('node:fs');
 const { pathToFileURL } = require('node:url');
@@ -11,11 +11,26 @@ const distDir = () => (app.isPackaged ? path.join(process.resourcesPath, 'web') 
 // app://td/… serve o build do web (com fallback de SPA), assim as rotas e o localStorage funcionam como num site.
 protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } }]);
 
-let win;
+const ICON = path.join(__dirname, 'build', 'icon.png');
+let win, tray = null, quitting = false;
+if (process.platform === 'win32') app.setAppUserModelId('app.td.tablesanddices');
+// Uma instância só: abrir o app de novo traz a janela de volta (ela pode estar na bandeja).
+if (!app.requestSingleInstanceLock()) app.quit();
+app.on('second-instance', () => showWindow());
+function showWindow() { if (!win || win.isDestroyed()) return createWindow(); if (win.isMinimized()) win.restore(); win.show(); win.focus(); }
+function createTray() {
+  if (tray) return;
+  try {
+    tray = new Tray(nativeImage.createFromPath(ICON).resize({ width: 24, height: 24 }));
+    tray.setToolTip('T&D');
+    tray.setContextMenu(Menu.buildFromTemplate([{ label: 'Abrir o T&D', click: showWindow }, { type: 'separator' }, { label: 'Sair', click: () => { quitting = true; app.quit(); } }]));
+    tray.on('click', showWindow);
+  } catch (e) { console.error('[desktop] bandeja indisponível', e); }
+}
 function createWindow() {
   win = new BrowserWindow({
     width: 1280, height: 820, minWidth: 420, minHeight: 560, show: false,
-    frame: false, backgroundColor: '#1c1b1f', title: 'T&D',
+    frame: false, backgroundColor: '#1c1b1f', title: 'T&D', icon: ICON,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true },
   });
   const show = () => { if (!win.isDestroyed() && !win.isVisible()) win.show(); };
@@ -25,6 +40,8 @@ function createWindow() {
     const msg = `<body style="font:16px sans-serif;background:#1c1b1f;color:#e6e0e9;padding:32px"><h2>Não consegui abrir o T&amp;D</h2><p>${desc} — ${url}</p><p>Em desenvolvimento, rode <code>npm run dev:web</code> em outro terminal e reabra. Em produção, rode <code>npm run build -w @td/web</code> antes.</p></body>`;
     void win.loadURL('data:text/html;charset=utf-8,' + encodeURIComponent(msg)); show();
   });
+  // Fechar a janela só a esconde (como o Discord): o app segue na bandeja, com as chamadas e a sincronização ativas. "Sair" no menu da bandeja encerra de vez.
+  win.on('close', (e) => { if (!quitting && tray) { e.preventDefault(); win.hide(); } });
   win.loadURL(DEV_URL || 'app://td/');
   win.webContents.setWindowOpenHandler(({ url }) => { if (/^https?:/.test(url)) void shell.openExternal(url); return { action: 'deny' }; });
   const push = () => win.webContents.send('td:window-state', { maximized: win.isMaximized() || win.isFullScreen() });
@@ -51,7 +68,9 @@ app.whenReady().then(() => {
     else if (action === 'toggle-maximize') (w.isMaximized() ? w.unmaximize() : w.maximize());
     else if (action === 'close') w.close();
   });
+  createTray();
   createWindow();
   app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
 });
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+app.on('before-quit', () => { quitting = true; });
+app.on('window-all-closed', () => { if (process.platform !== 'darwin' && (quitting || !tray)) app.quit(); });

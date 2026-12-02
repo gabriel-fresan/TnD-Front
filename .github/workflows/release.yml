@@ -20,6 +20,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm }
       - run: npm ci
+      - name: Versão da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          npm pkg set version="$V" --workspace @td/desktop
+          node -e 'const fs=require("fs"),f="apps/mobile/app.json",a=JSON.parse(fs.readFileSync(f));a.expo.version=process.argv[1];a.expo.android={...a.expo.android,versionCode:Number(process.argv[2])};fs.writeFileSync(f,JSON.stringify(a,null,2))' "$V" "$GITHUB_RUN_NUMBER"
       - name: Build (Windows .exe)
         if: runner.os == 'Windows'
         run: npm run dist -w @td/desktop -- --win nsis
@@ -46,6 +53,13 @@ jobs:
           sudo apt-get install -y flatpak flatpak-builder
           flatpak remote-add --user --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
       - run: npm ci
+      - name: Versão da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          npm pkg set version="$V" --workspace @td/desktop
+          node -e 'const fs=require("fs"),f="apps/mobile/app.json",a=JSON.parse(fs.readFileSync(f));a.expo.version=process.argv[1];a.expo.android={...a.expo.android,versionCode:Number(process.argv[2])};fs.writeFileSync(f,JSON.stringify(a,null,2))' "$V" "$GITHUB_RUN_NUMBER"
       - run: npm run dist -w @td/desktop -- --linux flatpak
       - uses: actions/upload-artifact@v4
         with:
@@ -61,6 +75,13 @@ jobs:
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 17 }
       - run: npm ci
+      - name: Versão da tag
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: bash
+        run: |
+          V="${GITHUB_REF_NAME#v}"
+          npm pkg set version="$V" --workspace @td/desktop
+          node -e 'const fs=require("fs"),f="apps/mobile/app.json",a=JSON.parse(fs.readFileSync(f));a.expo.version=process.argv[1];a.expo.android={...a.expo.android,versionCode:Number(process.argv[2])};fs.writeFileSync(f,JSON.stringify(a,null,2))' "$V" "$GITHUB_RUN_NUMBER"
       - name: Prebuild
         working-directory: apps/mobile
         run: npx expo prebuild --platform android --no-install

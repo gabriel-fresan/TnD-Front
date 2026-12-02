@@ -4,6 +4,7 @@ import Google from '@mui/icons-material/Google';
 import { acceptLegal, authErrorText, legalAccepted, login, register, remoteEnabled, useApp, usePrefs } from '@td/core';
 import { useM3 } from '../../theme';
 import { InstallApp } from '../../components/InstallApp';
+import { WindowControls, desktop, dragRegion } from '../../layout/WindowControls';
 
 /**
  * Primeira tela do app publicado. Com servidor configurado (VITE_TD_API), cria conta ou entra de verdade;
@@ -29,6 +30,7 @@ export function Welcome({ embedded, onClose }: { embedded?: boolean; onClose?: (
   const set = (k: keyof typeof f) => (e: React.ChangeEvent<HTMLInputElement>) => setF({ ...f, [k]: e.target.value });
   return (
     <Box sx={embedded ? {} : { minHeight: '100%', display: 'grid', placeItems: 'center', p: 2, bgcolor: 'background.default', overflow: 'auto' }}>
+      {!embedded && desktop() && <Box sx={{ ...dragRegion(), position: 'fixed', top: 0, left: 0, right: 0, height: 36, display: 'flex', justifyContent: 'flex-end', alignItems: 'center', zIndex: 1 }}><WindowControls /></Box>}
       <Paper elevation={0} sx={{ width: '100%', maxWidth: 440, p: { xs: 3, sm: 4 }, borderRadius: 7, bgcolor: c.surfaceContainerLow, ...(embedded ? { mx: 'auto' } : {}) }}>
         <Stack spacing={2.5}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
