@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Linking, Platform, Pressable, ScrollView, View } from 'react-native';
+import { Logo } from '../../components/Logo';
 import { Button, Checkbox, Divider, HelperText, Icon, Surface, Text, TextInput } from 'react-native-paper';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { LEGAL_URLS, acceptLegal, authErrorText, legalAccepted, login, register, useApp, usePrefs } from '@td/core';
@@ -30,7 +31,7 @@ export function Welcome({ embedded, onClose }: { embedded?: boolean; onClose?: (
         <ScrollView contentContainerStyle={{ padding: 16, flexGrow: 1, justifyContent: 'center' }} keyboardShouldPersistTaps="handled">
           <Surface elevation={0} style={{ borderRadius: 28, padding: 24, gap: 14, backgroundColor: c.surfaceContainerLow }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              <View style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: c.primary, alignItems: 'center', justifyContent: 'center' }}><Icon source="dice-d20-outline" size={26} color={c.onPrimary} /></View>
+              <Logo size={40} color={c.primary} ink={c.onPrimary} />
               <Text variant="titleMedium" style={{ fontWeight: '700' }}>Tables and Dices</Text>
             </View>
             <View>

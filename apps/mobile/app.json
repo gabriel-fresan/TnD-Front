@@ -19,7 +19,12 @@
       "typedRoutes": false
     },
     "android": {
-      "package": "br.com.tablesanddices.app"
-    }
+      "package": "br.com.tablesanddices.app",
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#674FA0"
+      }
+    },
+    "icon": "./assets/icon.png"
   }
 }

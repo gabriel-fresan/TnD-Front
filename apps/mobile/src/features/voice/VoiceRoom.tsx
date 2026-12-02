@@ -1,7 +1,8 @@
 import type React from 'react';
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
-import { Button, Icon, IconButton, Surface, Text } from 'react-native-paper';
+import { Button, Icon, Surface, Text } from 'react-native-paper';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CameraView, useCameraPermissions } from 'expo-camera';
 import { Channel, Table, UsableItem, can, channelCan, channelKey, usableLibrary, useApp, useVoiceStore, userName, broadcastSound, useRoomPresence, roomOfChannel } from '@td/core';
 import { useLibCtx } from '../../components/Emoji';
@@ -50,26 +51,27 @@ export function VoiceRoom({ table, channel }: { table: Table; channel: Channel }
   const [perm, ask] = useCameraPermissions();
   const [front, setFront] = useState(true); const elapsed = useElapsed(joined ? v.startedAt : null);
   const toggleCam = async () => { if (v.camera) return v.setCamera(false); if (!perm?.granted && !(await ask()).granted) return v.setError('Permissão de câmera negada.'); v.setCamera(true); v.setError(null); };
-  const others = table.members.filter((m) => m.userId !== meId);
   const [sound, setSound] = useState(false), [music, setMusic] = useState(false), [pin, setPin] = useState<string | null>(null);
   const musicOn = useMusic((s) => s.playing);
 
-  const tile = (id: string, name: string, children: React.ReactNode, o: { dim?: boolean; big?: boolean; muted?: boolean } = {}) => (
+  const insets = useSafeAreaInsets();
+  const present = useRoomPresence((s) => s.rooms[roomOfChannel(table.id, channel.id)]) ?? [];
+  const here = new Set(present.map((p) => p.userId));
+  const tile = (id: string, name: string, children: React.ReactNode, o: { big?: boolean; wide?: boolean; muted?: boolean } = {}) => (
     <Pressable key={id} onPress={() => setPin(pin === id ? null : id)} accessibilityRole="button" accessibilityLabel={`${pin === id ? 'soltar' : 'destacar'} ${name}`}
-      style={{ width: o.big ? '100%' : '48.5%', aspectRatio: o.big ? 1.3 : 0.9, borderRadius: 24, overflow: 'hidden', backgroundColor: c.surfaceContainerHigh, alignItems: 'center', justifyContent: 'center', opacity: o.dim ? 0.6 : 1 }}>
-      {children}
-      <View style={{ position: 'absolute', left: 10, bottom: 10, right: 10, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, backgroundColor: 'rgba(0,0,0,.55)', maxWidth: '100%' }}>
-          {o.muted && <Icon source="microphone-off" size={12} color="#ff8a80" />}
-          <Text variant="labelSmall" numberOfLines={1} style={{ color: '#fff', flexShrink: 1 }}>{name}{o.dim ? ' · aguardando' : ''}</Text>
+      style={{ width: o.big || o.wide ? '100%' : '48.5%', aspectRatio: o.big ? 1.2 : o.wide ? 1.45 : 1, borderRadius: 28, overflow: 'hidden', backgroundColor: c.surfaceContainerHigh }}>
+      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, alignItems: 'center', justifyContent: 'center' }}>{children}</View>
+      {o.muted && <View style={{ position: 'absolute', top: 10, right: 10, width: 28, height: 28, borderRadius: 14, backgroundColor: c.errorContainer, alignItems: 'center', justifyContent: 'center' }}><Icon source="microphone-off" size={16} color={c.onErrorContainer} /></View>}
+      <View style={{ position: 'absolute', left: 12, bottom: 12, right: 12, flexDirection: 'row' }}>
+        <View style={{ paddingHorizontal: 12, paddingVertical: 4, borderRadius: 14, backgroundColor: 'rgba(0,0,0,.5)', maxWidth: '100%' }}>
+          <Text variant="labelMedium" numberOfLines={1} style={{ color: '#fff' }}>{name}</Text>
         </View>
       </View>
     </Pressable>
   );
-  const me = (big?: boolean) => tile(meId, 'Você', v.camera && perm?.granted ? <CameraView style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} facing={front ? 'front' : 'back'} /> : <UserAvatar id={meId} size={big ? 84 : 60} />, { big, muted: v.muted });
-  const other = (userId: string, big?: boolean) => tile(userId, userName(users, userId), <UserAvatar id={userId} size={big ? 84 : 52} />, { dim: true, big });
+  const me = (o: { big?: boolean; wide?: boolean }) => tile(meId, 'Você', v.camera && perm?.granted ? <CameraView style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} facing={front ? 'front' : 'back'} /> : <UserAvatar id={meId} size={o.big || o.wide ? 96 : 64} />, { ...o, muted: v.muted });
+  const other = (userId: string, o: { big?: boolean; wide?: boolean }) => tile(userId, userName(users, userId), <UserAvatar id={userId} size={o.big || o.wide ? 96 : 64} />, o);
 
-  const present = useRoomPresence((s) => s.rooms[roomOfChannel(table.id, channel.id)]) ?? [];
   if (!joined) return (
     <View style={{ flex: 1, padding: 16, justifyContent: 'center', gap: 12 }}>
       {!v.available && <Surface elevation={0} style={{ padding: 12, borderRadius: 16, backgroundColor: c.secondaryContainer }}><Text variant="bodySmall" style={{ color: c.onSecondaryContainer }}>Sem servidor, a sala funciona em modo local: a câmera aparece só para você. Os outros entram quando o app estiver conectado.</Text></Surface>}
@@ -85,35 +87,48 @@ export function VoiceRoom({ table, channel }: { table: Table; channel: Channel }
     </View>
   );
 
-  const ids = [meId, ...others.map((m) => m.userId)];
+  const ids = [meId, ...present.map((p) => p.userId).filter((id) => id !== meId)];
   const stageId = pin && ids.includes(pin) ? pin : null;
   const rest = ids.filter((id) => id !== stageId);
-  const render = (id: string, big?: boolean) => (id === meId ? me(big) : other(id, big));
+  const wide = rest.length <= 2 && !stageId;
+  const render = (id: string, o: { big?: boolean; wide?: boolean } = {}) => (id === meId ? me(o) : other(id, o));
+  const Round = ({ icon, onPress, label, on, off, disabled }: { icon: string; onPress: () => void; label: string; on?: boolean; off?: boolean; disabled?: boolean }) => (
+    <Pressable accessibilityRole="button" accessibilityLabel={label} disabled={disabled} onPress={onPress}
+      style={({ pressed }) => ({ width: 54, height: 54, borderRadius: 27, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : pressed ? 0.8 : 1, backgroundColor: off ? c.errorContainer : on ? c.primary : c.surfaceContainerHighest })}>
+      <Icon source={icon} size={24} color={off ? c.onErrorContainer : on ? c.onPrimary : c.onSurface} />
+    </Pressable>
+  );
   return (
     <View style={{ flex: 1 }}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 16, paddingVertical: 8 }}>
-        <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#2e7d32' }} />
-        <Text variant="labelLarge" style={{ flex: 1 }}>Conectado · {elapsed}</Text>
-        <Text variant="labelMedium" style={{ opacity: 0.7 }}>{ids.length} na sala{v.available ? '' : ' (local)'}</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16, paddingVertical: 8 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 16, backgroundColor: c.surfaceContainerHigh }}>
+          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: '#43a047' }} />
+          <Text variant="labelLarge">{elapsed}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Icon source="account-multiple-outline" size={18} color={c.onSurfaceVariant} />
+          <Text variant="labelLarge" style={{ color: c.onSurfaceVariant }}>{ids.length}{v.available ? '' : ' · local'}</Text>
+        </View>
       </View>
       {!!v.error && <Text style={{ color: c.error, paddingHorizontal: 16 }}>{v.error}</Text>}
-      <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 110, gap: 10 }}>
-        {stageId && render(stageId, true)}
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
-          {rest.length === 1 && !stageId ? render(rest[0], true) : rest.map((id) => render(id))}
-        </View>
-        <Text variant="labelSmall" style={{ opacity: 0.55, textAlign: 'center' }}>Toque em um participante para destacar · compartilhar tela só na versão web</Text>
+      <ScrollView contentContainerStyle={{ paddingHorizontal: 12, paddingBottom: 120 + insets.bottom, gap: 10 }}>
+        {stageId && render(stageId, { big: true })}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>{rest.map((id) => render(id, wide ? { wide: true } : {}))}</View>
+        {ids.length > 1 && <Text variant="labelSmall" style={{ opacity: 0.5, textAlign: 'center' }}>Toque em alguém para destacar</Text>}
       </ScrollView>
 
-      {/* controles em pílula flutuante (como a barra da web) */}
-      <Surface elevation={3} style={{ position: 'absolute', bottom: 12, alignSelf: 'center', flexDirection: 'row', alignItems: 'center', borderRadius: 32, paddingHorizontal: 6, paddingVertical: 2, backgroundColor: c.surfaceContainerHigh }}>
-        <IconButton icon={v.muted ? 'microphone-off' : 'microphone'} mode={v.muted ? 'contained' : 'contained-tonal'} containerColor={v.muted ? c.errorContainer : undefined} iconColor={v.muted ? c.onErrorContainer : undefined} disabled={!speak} accessibilityLabel={v.muted ? 'ligar microfone' : 'desligar microfone'} onPress={v.toggleMute} />
-        <IconButton icon={v.deafened ? 'headphones-off' : 'headphones'} mode={v.deafened ? 'contained' : 'contained-tonal'} containerColor={v.deafened ? c.errorContainer : undefined} iconColor={v.deafened ? c.onErrorContainer : undefined} accessibilityLabel={v.deafened ? 'reativar áudio' : 'ensurdecer'} onPress={v.toggleDeafen} />
-        <IconButton icon={v.camera ? 'video' : 'video-off'} mode={v.camera ? 'contained' : 'contained-tonal'} disabled={!speak} accessibilityLabel={v.camera ? 'desligar câmera' : 'abrir câmera'} onPress={toggleCam} />
-        {v.camera && <IconButton icon="camera-flip-outline" mode="contained-tonal" accessibilityLabel="virar câmera" onPress={() => setFront((f) => !f)} />}
-        <IconButton icon="equalizer" mode={sound || musicOn ? 'contained' : 'contained-tonal'} accessibilityLabel="soundboard e música" onPress={() => setSound(true)} />
-        <IconButton icon="phone-hangup" mode="contained" containerColor={c.error} iconColor={c.onError} accessibilityLabel="sair da sala" onPress={() => v.leave()} />
-      </Surface>
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingBottom: Math.max(insets.bottom, 12), alignItems: 'center' }}>
+        <Surface elevation={3} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 40, padding: 8, backgroundColor: c.surfaceContainer }}>
+          <Round icon={v.muted ? 'microphone-off' : 'microphone'} off={v.muted} disabled={!speak} label={v.muted ? 'ligar microfone' : 'desligar microfone'} onPress={v.toggleMute} />
+          <Round icon={v.deafened ? 'headphones-off' : 'headphones'} off={v.deafened} label={v.deafened ? 'reativar áudio' : 'ensurdecer'} onPress={v.toggleDeafen} />
+          <Round icon={v.camera ? 'video' : 'video-off'} on={v.camera} disabled={!speak} label={v.camera ? 'desligar câmera' : 'abrir câmera'} onPress={toggleCam} />
+          {v.camera && <Round icon="camera-flip-outline" label="virar câmera" onPress={() => setFront((f) => !f)} />}
+          <Round icon="music-note" on={sound || musicOn} label="soundboard e música" onPress={() => setSound(true)} />
+          <Pressable accessibilityRole="button" accessibilityLabel="sair da sala" onPress={() => v.leave()} style={({ pressed }) => ({ height: 54, paddingHorizontal: 22, borderRadius: 27, alignItems: 'center', justifyContent: 'center', backgroundColor: c.error, opacity: pressed ? 0.85 : 1 })}>
+            <Icon source="phone-hangup" size={26} color={c.onError} />
+          </Pressable>
+        </Surface>
+      </View>
 
       <BottomSheet visible={sound} onDismiss={() => setSound(false)} title="Soundboard e música">
         <SoundPanel table={table} enabled={speak} onOpenMusic={() => { setSound(false); setMusic(true); }} />
